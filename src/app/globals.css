@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/*
+ * AL-SHITAIWI PERFUMES — design tokens.
+ * Light theme only (no dark mode), warm luxury palette.
+ */
+@theme {
+  --color-sand-50: #f8f5f0; /* soft cream */
+  --color-sand-100: #eee5da; /* main background */
+  --color-sand-200: #d6c3aa; /* warm sand */
+  --color-sand-300: #c4ab8a;
+  --color-gold-400: #b89a63; /* muted gold */
+  --color-gold-500: #a3854f;
+  --color-brown-800: #3a332d;
+  --color-brown-900: #27221f; /* deep brown */
+  --color-muted-500: #81766c; /* muted text */
+  --color-line: #ddd2c2;
+
+  --font-sans: var(--font-plex), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --font-plex: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-sand-100);
+  color: var(--color-brown-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-gold-400);
+  color: #fff;
+}
+
+/* Refined scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-sand-100);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sand-300);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-400);
+}
+
+@layer components {
+  /* Page container — comfortable max width with responsive gutters. */
+  .container-lux {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-brown-900 px-7 py-3
+      text-sm font-medium tracking-wide text-sand-50 transition-all duration-300
+      hover:bg-gold-500 focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 border border-brown-900/40
+      px-7 py-3 text-sm font-medium tracking-wide text-brown-900 transition-all
+      duration-300 hover:border-brown-900 hover:bg-brown-900 hover:text-sand-50
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown-900
+      disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 bg-gold-400 px-7 py-3
+      text-sm font-medium tracking-wide text-brown-900 transition-all duration-300
+      hover:bg-gold-500 hover:text-sand-50
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500
+      disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm
+      font-medium text-brown-900 transition-colors hover:text-gold-500
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown-900
+      disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* Form fields */
+  .field-input {
+    @apply w-full border border-line bg-sand-50 px-4 py-3 text-sm text-brown-900
+      placeholder:text-muted-500/60 transition-colors
+      focus:border-gold-400 focus:outline-none;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-muted-500;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-xs text-red-700;
+  }
+
+  /* Editorial section eyebrow */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.25em] text-gold-500;
+  }
+
+  .heading-display {
+    @apply font-display font-medium;
+  }
+
+  /* Card link hover behaviour for editorial imagery */
+  .img-zoom-wrap {
+    @apply overflow-hidden;
+  }
+  .img-zoom-wrap img {
+    @apply transition-transform duration-700 ease-[var(--ease-lux)];
+  }
+  .img-zoom-wrap:hover img {
+    @apply scale-[1.04];
+  }
+}
+
+/* Hide horizontal carousel scrollbars while keeping drag + scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Marquee keyframes (announcement bar) */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee-scroll 30s linear infinite;
+}
+[dir="rtl"] .animate-marquee {
+  animation-name: marquee-scroll-rtl;
+}
+@keyframes marquee-scroll-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
