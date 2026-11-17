@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/types";
@@ -32,11 +33,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function CategoryPage({
-  params,
-}: {
-  params: Promise<{ locale: string; slug: string }>;
-}) {
+async function CategoryContent({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const safe: Locale = isLocale(locale) ? locale : "ar";
   const dict = getDictionary(safe);
@@ -44,9 +41,7 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   const products = await getAllProducts();
-  const categoryId = category.isPseudo
-    ? null
-    : category.id;
+  const categoryId = category.isPseudo ? null : category.id;
 
   const categoryProducts = category.isPseudo
     ? products.filter((p) => p.isBestSeller)
@@ -98,5 +93,17 @@ export default async function CategoryPage({
         <p className="py-16 text-center text-sm text-muted-500">{dict.category.empty}</p>
       )}
     </PageShell>
+  );
+}
+
+export default function CategoryPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-sand-50" />}>
+      <CategoryContent params={params} />
+    </Suspense>
   );
 }

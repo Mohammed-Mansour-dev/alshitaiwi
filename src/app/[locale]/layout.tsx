@@ -65,7 +65,7 @@ export default async function LocaleLayout({
       dir={dir}
       className="h-full antialiased"
     >
-      <body className="flex min-h-full flex-col bg-sand-100 text-brown-900">
+      <body className="flex min-h-full flex-col bg-sand-100 pb-[calc(4rem+env(safe-area-inset-bottom))] text-brown-900 xl:pb-0">
         <I18nProvider locale={safe} dict={dict}>
           <AppProviders>
             <a
@@ -77,7 +77,7 @@ export default async function LocaleLayout({
             {/* The header is fully static (no URL-data hooks) and renders
                 inside the prerendered shell. */}
             <Header />
-            <main id="main-content" className="flex-1 pt-12">
+            <main id="main-content" className="flex-1 pt-[100px] sm:pt-[108px] xl:pt-[153px]">
               {children}
             </main>
             <Footer />

@@ -14,6 +14,7 @@ import { useWishlistStore } from "@/store/wishlist";
 import { useToast } from "@/store/toast";
 import { useHeaderUiStore } from "@/store/header-ui";
 import { Price } from "@/components/ui/price";
+import HeroSection from "./sections/HeroSection";
 
 type StorefrontHomeProps = {
   products: Product[];
@@ -27,57 +28,11 @@ type StorefrontHomeProps = {
 export function StorefrontHome({ products, categories, banners, branches, brands }: StorefrontHomeProps) {
   const { dict, href, text, locale } = useI18n();
   const categoryTrack = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
-  const flyingMark = useRef<HTMLDivElement>(null);
-  const setLogoVisible = useHeaderUiStore((s) => s.setLogoVisible);
   const [scrollProgress, setScrollProgress] = useState(0);
   const direction = locale === "ar" ? "rtl" : "ltr";
   const offers = useMemo(() => products.filter((product) => product.salePrice).slice(0, 8), [products]);
   const categoryList = categories.filter((category) => !category.isPseudo).slice(0, 8);
   const selectedBanners = banners.slice(0, 4);
-
-  useEffect(() => {
-    const section = hero.current;
-    const mark = flyingMark.current;
-    if (!section || !mark) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
-    media.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const destination = () => {
-        const slot = document.querySelector<HTMLElement>("[data-header-logo]");
-        const rect = slot?.getBoundingClientRect();
-        if (!rect) return { x: 0, y: 0, scale: 0.7 };
-        return {
-          x: rect.left + rect.width / 2 - window.innerWidth / 2,
-          y: rect.top + rect.height / 2 - window.innerHeight * 0.39,
-          scale: Math.min(0.8, rect.width / mark.clientWidth),
-        };
-      };
-      const context = gsap.context(() => {
-        gsap.fromTo(mark, { autoAlpha: 1, x: 0, y: 0, scale: 1.55 }, {
-          x: () => destination().x,
-          y: () => destination().y,
-          scale: () => destination().scale,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: "bottom 45%",
-            scrub: 0.65,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => setLogoVisible(self.progress >= 0.98),
-            onRefresh: (self) => setLogoVisible(self.progress >= 0.98),
-          },
-        });
-      }, section);
-      return () => context.revert();
-    });
-    return () => {
-      media.revert();
-      setLogoVisible(true);
-    };
-  }, [setLogoVisible]);
 
   const moveCategories = (step: number) => {
     const track = categoryTrack.current;
@@ -96,35 +51,9 @@ export function StorefrontHome({ products, categories, banners, branches, brands
 
   return (
     <>
-      <section ref={hero} className="relative isolate min-h-[680px] h-[92svh] max-h-[980px] overflow-hidden bg-[#27221f] text-[#f8f5f0]" aria-labelledby="home-title">
-        <Image src="/images/banners/hero-poster.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(20,17,15,.76),rgba(20,17,15,.18)_60%,rgba(20,17,15,.42))]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#27221f]/80 via-transparent to-[#27221f]/25" />
 
-        <div className="container-lux relative flex h-full flex-col items-center justify-center pb-16 text-center lg:items-start lg:text-start">
-          <div className="mb-7 lg:hidden"><Image src="/logos/logo.svg" alt={dict.brand.name} width={240} height={90} className="h-16 w-auto" priority /></div>
-          <p className="eyebrow !text-[#d7bd8c]">{dict.hero.eyebrow}</p>
-          <h1 id="home-title" className="mt-5 max-w-3xl font-display text-5xl font-medium leading-[1.04] sm:text-6xl lg:text-8xl">
-            {dict.hero.title}
-          </h1>
-          <p className="mt-6 max-w-xl text-sm leading-7 text-[#f8f5f0]/80 sm:text-base">{dict.hero.subtitle}</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Link href={href("/shop")} className="inline-flex min-h-12 items-center gap-3 bg-[#aa8c55] px-7 text-sm font-medium text-[#27221f] transition hover:bg-[#d7bd8c]">
-              {dict.hero.cta}<ArrowUpRight className="size-4" />
-            </Link>
-            <Link href={href("/collections")} className="inline-flex min-h-12 items-center border border-white/50 px-7 text-sm text-white transition hover:border-white hover:bg-white/10">
-              {dict.nav.collections}
-            </Link>
-          </div>
-          <div className="absolute bottom-9 start-4 flex items-center gap-3 text-[10px] uppercase tracking-[.3em] text-white/65">
-            <span className="h-px w-10 bg-[#aa8c55]" />{dict.hero.scrollHint}<ArrowDown className="size-3" />
-          </div>
-        </div>
-
-        <div ref={flyingMark} className="pointer-events-none invisible fixed left-1/2 top-[39vh] z-[60] hidden w-[260px] -translate-x-1/2 lg:block" aria-hidden>
-          <Image src="/logos/logo.svg" alt="" width={260} height={98} className="h-auto w-full" priority />
-        </div>
-      </section>
+    <HeroSection />
+   
 
       <section className="py-16 sm:py-20" aria-labelledby="categories-title">
         <div className="container-lux">
@@ -209,13 +138,13 @@ function HomeProduct({ product }: { product: Product }) {
     openCart(true);
   };
   return <article className="group min-w-0">
-    <div className="relative aspect-[4/5] overflow-hidden bg-[#d6c3aa]">
+    <div className="relative aspect-4/5 overflow-hidden bg-sand-200">
       <Link href={href(`/product/${product.slug}`)} aria-label={text(product.name)} className="absolute inset-0 z-[1]" />
       <Image src={product.images[0]} alt={text(product.name)} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
       <button type="button" onClick={() => { const added = toggleWishlist(product.id); pushToast(added ? dict.toasts.addedToWishlist : dict.toasts.removedFromWishlist, "success"); }} aria-label={saved ? dict.product.removeWishlist : dict.product.addWishlist} aria-pressed={saved} className="absolute end-3 top-3 z-[2] grid size-9 place-items-center rounded-full bg-[#f8f5f0]/90"><Heart className={`size-4 ${saved ? "fill-[#aa8c55] text-[#aa8c55]" : ""}`} /></button>
-      {product.salePrice && <span className="absolute start-3 top-3 z-[2] bg-[#27221f] px-2.5 py-1 text-[10px] text-white">{dict.common.sale}</span>}
+      {product.salePrice && <span className="absolute inset-s-3 top-3 z-2 bg-brown-900 px-2.5 py-1 text-[10px] text-white">{dict.common.sale}</span>}
       <button type="button" onClick={add} disabled={!product.inStock} className="absolute inset-x-0 bottom-0 z-[2] flex min-h-11 translate-y-0 items-center justify-center gap-2 bg-[#27221f]/95 text-xs text-white transition-transform sm:translate-y-full sm:group-hover:translate-y-0 disabled:opacity-50"><ShoppingBag className="size-4" />{dict.common.addToCart}</button>
     </div>
-    <div className="pt-3"><p className="text-[10px] uppercase tracking-[.2em] text-[#81766c]">{text(product.fragranceFamily)}</p><Link href={href(`/product/${product.slug}`)} className="mt-1 block font-medium">{text(product.name)}</Link><Price amount={product.salePrice ?? product.price} compareAmount={product.salePrice ? product.price : undefined} className="mt-2" size="sm" /></div>
+    <div className="pt-3"><p className="text-[10px] uppercase tracking-[.2em] text-muted-500">{text(product.fragranceFamily)}</p><Link href={href(`/product/${product.slug}`)} className="mt-1 block font-medium">{text(product.name)}</Link><Price amount={product.salePrice ?? product.price} compareAmount={product.salePrice ? product.price : undefined} className="mt-2" size="sm" /></div>
   </article>;
 }

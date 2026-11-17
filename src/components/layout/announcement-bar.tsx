@@ -97,7 +97,7 @@ export function AnnouncementBar() {
         </div>
 
         <div
-          className="relative hidden min-w-0 flex-1 overflow-hidden md:block"
+          className="relative hidden min-w-0 max-w-2xl flex-1 overflow-hidden md:block"
           aria-hidden
         >
           <div className="animate-marquee flex w-max items-center gap-16 whitespace-nowrap text-[11px] tracking-wide">

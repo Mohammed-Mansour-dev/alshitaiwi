@@ -19,7 +19,7 @@ export function BrandLogo({ variant = "dark", className }: { variant?: "dark" | 
       width={180}
       height={68}
       priority
-      className={cn("h-10 w-auto object-contain sm:h-11", className)}
+      className={cn("h-10 w-44 object-contain sm:h-15", className)}
     />
   );
 }

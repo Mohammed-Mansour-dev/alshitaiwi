@@ -17,7 +17,7 @@ export function PageShell({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 pb-20 pt-[108px] sm:px-6 lg:px-10 lg:pt-[130px]",
+        "mx-auto w-full px-4 pb-20 pt-0 sm:px-6 lg:px-10",
         wide ? "max-w-[1600px]" : "max-w-7xl",
         className,
       )}

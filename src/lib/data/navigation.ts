@@ -27,47 +27,53 @@ export const CATEGORY_NAV: CategoryNavItem[] = CATEGORIES.filter(
   hasMegaMenu: true,
 }));
 
-export const MEGA_MENUS: MegaMenuData[] = CATEGORY_NAV.map((navItem) => ({
-  navItemId: navItem.id,
-  columns: [
-    {
-      id: "quick-cats",
-      title: { ar: "تسوّق حسب القسم", en: "Shop by category" },
-      links: CATEGORIES.slice(0, 5).map((c) => ({
-        label: c.name,
-        href: `/category/${c.slug}`,
-        description: c.description,
-      })),
-    },
-    {
-      id: "collections",
-      title: { ar: "مجموعات مميزة", en: "Featured collections" },
-      links: COLLECTIONS.map((col) => ({
-        label: col.name,
-        href: `/collections/${col.slug}`,
-        description: col.description,
-      })),
-    },
-    {
-      id: "quick-links",
-      title: { ar: "روابط سريعة", en: "Quick links" },
-      links: [
-        { label: { ar: "وصل حديثاً", en: "New arrivals" }, href: "/new-arrivals" },
-        { label: { ar: "الأكثر مبيعاً", en: "Best sellers" }, href: "/best-sellers" },
-        { label: { ar: "العروض", en: "Offers" }, href: "/offers" },
-        { label: { ar: "جميع العطور", en: "All fragrances" }, href: "/shop" },
-      ],
-    },
-  ],
-  promoImage: "/images/banners/b-mega.jpg",
-  promoTitle: { ar: "مجموعة العود الملكي", en: "Royal Oud Collection" },
-  promoSubtitle: {
-    ar: "دفء العود الشرقي في تركيبة فاخرة",
-    en: "Warm oriental oud in an elegant composition",
-  },
-  promoHref: "/collections/royal-oud",
-  promoCta: { ar: "اكتشف المجموعة", en: "Discover the collection" },
-}));
+const CATEGORY_MENU_DETAILS: Record<string, { related: string[]; collection: string }> = {
+  men: { related: ["oud", "oriental"], collection: "royal-oud" },
+  women: { related: ["french", "gifts"], collection: "french-elegance" },
+  unisex: { related: ["oriental", "french"], collection: "oriental-heritage" },
+  oriental: { related: ["oud", "unisex"], collection: "oriental-heritage" },
+  french: { related: ["women", "gifts"], collection: "french-elegance" },
+  oud: { related: ["oriental", "men"], collection: "royal-oud" },
+  gifts: { related: ["women", "men"], collection: "gifting" },
+};
+
+export const MEGA_MENUS: MegaMenuData[] = CATEGORY_NAV.map((navItem) => {
+  const category = navItem.category ?? CATEGORIES.find((item) => item.id === navItem.id)!;
+  const details = CATEGORY_MENU_DETAILS[category.id] ?? { related: [], collection: "royal-oud" };
+  const relatedCategories = details.related
+    .map((id) => CATEGORIES.find((item) => item.id === id))
+    .filter((item): item is (typeof CATEGORIES)[number] => Boolean(item));
+  const collection = COLLECTIONS.find((item) => item.slug === details.collection) ?? COLLECTIONS[0];
+
+  return {
+    navItemId: navItem.id,
+    columns: [
+      {
+        id: `${category.id}-categories`,
+        title: { ar: `تسوّق ${category.name.ar}`, en: `Shop ${category.name.en}` },
+        links: [
+          { label: category.name, href: navItem.href, description: category.description },
+          ...relatedCategories.map((item) => ({ label: item.name, href: `/category/${item.slug}`, description: item.description })),
+        ],
+      },
+      {
+        id: `${category.id}-discover`,
+        title: { ar: "اكتشف المزيد", en: "Discover more" },
+        links: [
+          { label: collection.name, href: `/collections/${collection.slug}`, description: collection.description },
+          { label: { ar: "وصل حديثاً", en: "New arrivals" }, href: "/new-arrivals" },
+          { label: { ar: "الأكثر مبيعاً", en: "Best sellers" }, href: "/best-sellers" },
+          { label: { ar: "العروض", en: "Offers" }, href: "/offers" },
+        ],
+      },
+    ],
+    promoImage: category.image,
+    promoTitle: category.name,
+    promoSubtitle: category.description,
+    promoHref: navItem.href,
+    promoCta: { ar: "تسوّق الآن", en: `Shop ${category.name.en}` },
+  };
+});
 
 export const FOOTER_SECTIONS: FooterSection[] = [
   {
