@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Heart, ShoppingBag } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {  ArrowUpRight, Heart, ShoppingBag } from "lucide-react";
 import type { Banner, Branch, Category, Product } from "@/types";
 import type { Brand } from "@/lib/data/brands";
 import { useI18n } from "@/providers/i18n-provider";
 import { useCartStore } from "@/store/cart";
 import { useWishlistStore } from "@/store/wishlist";
 import { useToast } from "@/store/toast";
-import { useHeaderUiStore } from "@/store/header-ui";
 import { Price } from "@/components/ui/price";
 import HeroSection from "./sections/HeroSection";
+import ShopByCategory from "./sections/ShopByCategory";
+import SelectedProducts from "./sections/SelectedProducts";
+import BranchesAndLocations from "./sections/BranchesAndLocations";
 
 type StorefrontHomeProps = {
   products: Product[];
@@ -27,63 +27,29 @@ type StorefrontHomeProps = {
 /** Project authored home experience: editorial storytelling first, shopping close at hand. */
 export function StorefrontHome({ products, categories, banners, branches, brands }: StorefrontHomeProps) {
   const { dict, href, text, locale } = useI18n();
-  const categoryTrack = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const direction = locale === "ar" ? "rtl" : "ltr";
+
   const offers = useMemo(() => products.filter((product) => product.salePrice).slice(0, 8), [products]);
-  const categoryList = categories.filter((category) => !category.isPseudo).slice(0, 8);
   const selectedBanners = banners.slice(0, 4);
 
-  const moveCategories = (step: number) => {
-    const track = categoryTrack.current;
-    if (!track) return;
-    const amount = Math.max(220, Math.round(track.clientWidth * 0.65));
-    track.scrollBy({ left: direction === "rtl" ? -step * amount : step * amount, behavior: "smooth" });
-  };
+ 
 
-  const updateProgress = () => {
-    const track = categoryTrack.current;
-    if (!track) return;
-    const range = track.scrollWidth - track.clientWidth;
-    if (range <= 0) return setScrollProgress(100);
-    setScrollProgress(Math.min(100, Math.max(0, (Math.abs(track.scrollLeft) / range) * 100)));
-  };
+ 
 
   return (
     <>
-
     <HeroSection />
    
+<ShopByCategory categories={categories} />
+    
 
-      <section className="py-16 sm:py-20" aria-labelledby="categories-title">
-        <div className="container-lux">
-          <div className="mb-8 flex items-end justify-between gap-5">
-            <div><p className="eyebrow">{dict.home.shopByCategory.eyebrow}</p><h2 id="categories-title" className="mt-2 font-display text-4xl sm:text-5xl">{dict.home.shopByCategory.title}</h2></div>
-            <div className="hidden gap-2 sm:flex">
-              <button onClick={() => moveCategories(-1)} aria-label={locale === "ar" ? "السابق" : "Previous categories"} className="grid size-11 place-items-center rounded-full border border-[#27221f]/20 transition hover:bg-[#27221f] hover:text-white">{direction === "rtl" ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}</button>
-              <button onClick={() => moveCategories(1)} aria-label={locale === "ar" ? "التالي" : "Next categories"} className="grid size-11 place-items-center rounded-full border border-[#27221f]/20 transition hover:bg-[#27221f] hover:text-white">{direction === "rtl" ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}</button>
-            </div>
-          </div>
-          <p className="mb-8 max-w-2xl text-sm leading-7 text-[#81766c]">{dict.home.shopByCategory.description}</p>
-          <div ref={categoryTrack} onScroll={updateProgress} dir={direction} className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4">
-            {categoryList.map((category) => <Link key={category.id} href={href(`/category/${category.slug}`)} className="group relative aspect-[4/5] w-[58vw] shrink-0 snap-start overflow-hidden bg-[#d6c3aa] sm:w-[34vw] lg:w-[calc(25%-9px)]">
-              <Image src={category.image} alt={text(category.name)} fill sizes="(max-width: 640px) 58vw, (max-width: 1024px) 34vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#191614]/75 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white"><span className="text-[10px] uppercase tracking-[.25em] text-[#d7bd8c]">{String(category.sortOrder).padStart(2, "0")}</span><h3 className="mt-2 font-display text-2xl sm:text-3xl">{text(category.name)}</h3></div>
-            </Link>)}
-          </div>
-          <div className="mt-3 h-px bg-[#27221f]/15"><div className="h-px bg-[#aa8c55] transition-[width]" style={{ width: `${scrollProgress}%` }} /></div>
-        </div>
-      </section>
-
-      <section className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-[#27221f] text-white sm:min-h-[500px]" aria-labelledby="arrivals-title">
-        <Image src="/images/banners/b-recent.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-[#211b17]/55" />
-        <div className="container-lux py-20 text-center">
+      <section className="relative isolate flex min-h-screen!   items-end overflow-hidden bg-[#27221f] text-white sm:min-h-[500px]" aria-labelledby="arrivals-title">
+        <Image src="/images/newArrived-compressed.webp" alt="" fill sizes="100vw" className="-z-20 object-cover" />
+        <div className="absolute inset-0 -z-10 bg-linear-300 from-brown-500 via-transparent to-transparent" />
+        <div className="container-lux py-20 ">
           <p className="eyebrow !text-[#d7bd8c]">{dict.home.recentArrivals.eyebrow}</p>
-          <h2 id="arrivals-title" className="mx-auto mt-4 max-w-3xl font-display text-4xl sm:text-6xl">{dict.home.recentArrivals.title}</h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75">{dict.home.recentArrivals.description}</p>
-          <Link href={href("/new-arrivals")} className="mt-8 inline-flex min-h-12 items-center gap-3 border border-[#d7bd8c] px-7 text-sm transition hover:bg-[#aa8c55] hover:text-[#27221f]">{dict.home.recentArrivals.cta}<ArrowUpRight className="size-4" /></Link>
+          <h2 id="arrivals-title" className=" mt-4 max-w-3xl font-display text-4xl sm:text-6xl">{dict.home.recentArrivals.title}</h2>
+          <p className=" mt-5 max-w-xl text-sm leading-7 text-white">{dict.home.recentArrivals.description}</p>
+          <Link href={href("/new-arrivals")} className="mt-8 inline-flex min-h-12 items-center gap-3 border  border-white text-white bg-[#dfa349] rounded-2xl px-7 text-sm transition hover:bg-[#aa8c55] hover:text-[#27221f]">{dict.home.recentArrivals.cta}<ArrowUpRight className="size-4" /></Link>
         </div>
       </section>
 
@@ -99,13 +65,7 @@ export function StorefrontHome({ products, categories, banners, branches, brands
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" aria-label={locale === "ar" ? "قصص العطور" : "Fragrance stories"}>
-        {selectedBanners.map((banner, index) => <Link key={banner.id} href={href(banner.href ?? "/shop")} className="group relative min-h-[360px] overflow-hidden bg-[#27221f] sm:min-h-[440px]">
-          <Image src={banner.image} alt={text(banner.title)} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#181513]/80 via-[#181513]/10 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-10"><span className="text-[10px] uppercase tracking-[.3em] text-[#d7bd8c]">0{index + 1} / 04</span><h3 className="mt-3 max-w-md font-display text-3xl sm:text-4xl">{text(banner.title)}</h3><p className="mt-2 text-sm text-white/75">{text(banner.subtitle)}</p><span className="mt-5 inline-flex items-center gap-2 text-sm">{text(banner.cta)}<ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" /></span></div>
-        </Link>)}
-      </section>
+  <SelectedProducts banners={selectedBanners}  />
 
       <section className="border-y border-[#27221f]/10 py-14" aria-label={locale === "ar" ? "علامات عطرية" : "Fragrance houses"}>
         <div className="container-lux flex flex-wrap items-center justify-center gap-x-12 gap-y-6 sm:justify-between">
@@ -114,12 +74,8 @@ export function StorefrontHome({ products, categories, banners, branches, brands
         </div>
       </section>
 
-      <section className="bg-[#27221f] py-16 text-[#f8f5f0] sm:py-20" aria-labelledby="branches-title">
-        <div className="container-lux grid gap-9 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
-          <div><p className="eyebrow !text-[#d7bd8c]">{dict.home.branches.eyebrow}</p><h2 id="branches-title" className="mt-3 font-display text-4xl sm:text-5xl">{dict.home.branches.title}</h2><p className="mt-4 max-w-lg text-sm leading-7 text-white/65">{dict.home.branches.description}</p><Link href={href("/branches")} className="mt-7 inline-flex items-center gap-2 border-b border-[#aa8c55] pb-2 text-sm">{dict.home.branches.cta}<ArrowUpRight className="size-4" /></Link></div>
-          <div className="grid grid-cols-2 gap-px bg-white/15">{branches.slice(0, 4).map((branch) => <Link key={branch.id} href={href(`/branches/${branch.slug}`)} className="group bg-[#27221f] p-5 transition hover:bg-white/5 sm:p-7"><span className="text-[10px] uppercase tracking-[.25em] text-[#d7bd8c]">Yemen</span><h3 className="mt-3 font-display text-2xl">{text(branch.city)}</h3><span className="mt-4 inline-flex items-center gap-2 text-xs text-white/60">{dict.common.directions}<ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span></Link>)}</div>
-        </div>
-      </section>
+<BranchesAndLocations Branches={branches} />
+    
     </>
   );
 }

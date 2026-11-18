@@ -133,7 +133,7 @@ const ar = {
     },
     shopByCategory: {
       eyebrow: "أقسام المتجر",
-      title: "تسوّق حسب القسم",
+      title: "تسوّق حسب الفئة",
       description: "اختر عالمك العطري: شرقي، فرنسي، عود، أو هدايا فاخرة.",
     },
     featuredCollections: {

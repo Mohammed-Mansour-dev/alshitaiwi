@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown, Grid2X2, Heart, Home, Search, ShoppingBag, User, UserRound, X } from "lucide-react";
@@ -20,7 +20,7 @@ import { Price } from "@/components/ui/price";
 
 /** Responsive site header: utility strip, flexible brand/actions row, and wide-screen category navigation. */
 export function Header() {
-  const { dict, text, href } = useI18n();
+  const { dict, text, href, locale } = useI18n();
   const router = useRouter();
   const cartCount = useCartCount();
   const setMiniCartOpen = useCartStore((s) => s.setMiniCartOpen);
@@ -29,8 +29,76 @@ export function Header() {
   const logoVisible = useHeaderUiStore((s) => s.logoVisible);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [animatedPlaceholder, setAnimatedPlaceholder] = useState("");
   const [suggestions, setSuggestions] = useState<Awaited<ReturnType<typeof searchProducts>>>([]);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
+  // Header scroll visibility state
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  const searchExamples = locale === "ar"
+    ? ["عطر عود فاخر", "عطور نسائية", "عطر للمناسبات", "عطور رجالية"]
+    : ["Luxury oud perfume", "Women's fragrances", "Fragrance for special occasions", "Men's perfumes"];
+
+  // Slide header up on scroll down, slide back down on scroll up
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Always show near the top of the page or if an overlay/input is active
+      if (currentScrollY < 120 || mobileOpen || searchFocused || openMenuId || query.trim()) {
+        setHeaderVisible(true);
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      const diff = currentScrollY - lastScrollY.current;
+      // Ignore tiny scroll jitters
+      if (Math.abs(diff) < 8) return;
+
+      setHeaderVisible(diff < 0);
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileOpen, searchFocused, openMenuId, query]);
+
+  useEffect(() => {
+    if (query || searchFocused) {
+      setAnimatedPlaceholder("");
+      return;
+    }
+
+    let phraseIndex = 0;
+    let characterIndex = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const phrase = searchExamples[phraseIndex];
+      if (!deleting) {
+        characterIndex += 1;
+        setAnimatedPlaceholder(phrase.slice(0, characterIndex));
+        if (characterIndex >= phrase.length) {
+          deleting = true;
+          timer = setTimeout(tick, 1500);
+          return;
+        }
+      } else {
+        characterIndex -= 1;
+        setAnimatedPlaceholder(phrase.slice(0, characterIndex));
+        if (characterIndex <= 0) {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % searchExamples.length;
+        }
+      }
+      timer = setTimeout(tick, deleting ? 38 : 75);
+    };
+    timer = setTimeout(tick, 450);
+    return () => clearTimeout(timer);
+  }, [locale, query, searchFocused]);
 
   const search = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -39,6 +107,7 @@ export function Header() {
     router.push(`${href("/search")}?q=${encodeURIComponent(value)}`);
     setQuery("");
   };
+
   useEffect(() => {
     let cancelled = false;
     const term = query.trim();
@@ -49,79 +118,94 @@ export function Header() {
     }, term ? 160 : 0);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [query]);
+
   const menu = MEGA_MENUS.find((item) => item.navItemId === openMenuId);
 
   return (
     <>
-    <header className="fixed inset-x-0 top-0 z-50 bg-sand-50 shadow-sm">
-      <AnnouncementBar />
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 bg-sand-50 shadow-sm transition-transform duration-300 ease-in-out",
+          headerVisible ? "translate-y-0" : "-translate-y-full"
+        )}
+      >
+        <AnnouncementBar />
 
-      <div className="border-b border-line">
-        <div className="container-lux grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:min-h-[72px] sm:gap-4">
-          <div className="min-w-0 justify-self-start">
-            <span data-header-logo className={cn("block transition-opacity duration-300 [&_img]:max-w-[min(34vw,180px)]", logoVisible ? "opacity-100" : "opacity-0")}>
-              <LogoLink />
-            </span>
-          </div>
-
-          <form onSubmit={search} role="search" className="relative flex min-w-0 max-w-xl justify-self-center xl:w-full">
-            <div className="flex w-full items-center border border-line bg-white/70 px-2 sm:px-3 focus-within:border-gold-400">
-              <Search className="size-4 shrink-0 text-muted-500" aria-hidden />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={dict.common.searchPlaceholder}
-                aria-label={dict.common.search}
-                className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-xs outline-none sm:px-3 sm:text-sm"
-              />
+        <div className="border-b border-line">
+          <div className="container-lux grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:min-h-[72px] sm:gap-4">
+            <div className="min-w-0 justify-self-start">
+              <span data-header-logo className={cn("block transition-opacity duration-300 [&_img]:max-w-[min(34vw,180px)]", logoVisible ? "opacity-100" : "opacity-0")}>
+                <LogoLink />
+              </span>
             </div>
-            {suggestions.length > 0 && query.trim() && (
-              <ul className="absolute inset-x-0 top-full z-70 mt-1 max-h-[min(60vh,24rem)] overflow-y-auto border border-line bg-sand-50 shadow-xl">
-                {suggestions.map((product) => <li key={product.id}><Link href={href(`/product/${product.slug}`)} onClick={() => setQuery("")} className="flex items-center gap-3 px-3 py-2 hover:bg-sand-100 sm:px-4">
-                  <SmartImage src={product.images[0]} alt="" width={36} height={44} className="h-11 w-9 shrink-0 object-cover" accent="#D6C3AA" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-xs text-brown-900 sm:text-sm">{text(product.name)}</span><span className="block truncate text-[10px] text-muted-500">{text(product.fragranceFamily)}</span></span>
-                  <Price amount={product.salePrice ?? product.price} size="sm" />
-                </Link></li>)}
-              </ul>
-            )}
-          </form>
 
-          <div className="hidden shrink-0 items-center justify-self-end xl:flex">
-            <Link href={href(user ? "/account" : "/account/login")} aria-label={dict.nav.account} className="flex size-10 items-center justify-center text-brown-900">
-              <User className="size-5" />
-            </Link>
-            <Link href={href("/wishlist")} aria-label={dict.nav.wishlist} className="relative flex size-10 items-center justify-center text-brown-900">
-              <Heart className="size-5" />
-              {wishlistCount > 0 && <CountBadge>{wishlistCount}</CountBadge>}
-            </Link>
-            <button type="button" onClick={() => setMiniCartOpen(true)} aria-label={dict.nav.cart} className="relative flex size-10 items-center justify-center text-brown-900">
-              <ShoppingBag className="size-5" />
-              {cartCount > 0 && <CountBadge>{cartCount}</CountBadge>}
-            </button>
+            <form onSubmit={search} role="search" className="relative flex min-w-0 max-w-xl justify-self-center xl:w-full">
+              <div className="flex w-full items-center border max-sm:w-2/3 max-sm:mr-auto border-[#d7bd8c] rounded-2xl bg-white/70 px-2 sm:px-3 focus-within:border-gold-400">
+                <Search className="size-4 shrink-0 text-muted-500" aria-hidden />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={locale === "ar" ? `جرب ${animatedPlaceholder}` : `try ${animatedPlaceholder}`}
+                  aria-label={dict.common.search}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
+                  className="min-w-0 flex-1 bg-transparent   text-gold-500 py-2.5 text-xs outline-none sm:px-3 sm:text-sm"
+                />
+              </div>
+              {suggestions.length > 0 && query.trim() && (
+                <ul className="absolute inset-x-0 top-full z-70 mt-1 max-h-[min(60vh,24rem)] overflow-y-auto border border-line bg-sand-50 shadow-xl">
+                  {suggestions.map((product) => (
+                    <li key={product.id}>
+                      <Link href={href(`/product/${product.slug}`)} onClick={() => setQuery("")} className="flex items-center gap-3 px-3 py-2 hover:bg-sand-100 sm:px-4">
+                        <SmartImage src={product.images[0]} alt="" width={36} height={44} className="h-11 w-9 shrink-0 object-cover" accent="#D6C3AA" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs text-brown-900 sm:text-sm">{text(product.name)}</span>
+                          <span className="block truncate text-[10px] text-muted-500">{text(product.fragranceFamily)}</span>
+                        </span>
+                        <Price amount={product.salePrice ?? product.price} size="sm" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </form>
+
+            <div className="hidden shrink-0 items-center justify-self-end xl:flex">
+              <Link href={href(user ? "/account" : "/account/login")} aria-label={dict.nav.account} className="flex size-10 items-center justify-center text-brown-900">
+                <User className="size-5" />
+              </Link>
+              <Link href={href("/wishlist")} aria-label={dict.nav.wishlist} className="relative flex size-10 items-center justify-center text-brown-900">
+                <Heart className="size-5" />
+                {wishlistCount > 0 && <CountBadge>{wishlistCount}</CountBadge>}
+              </Link>
+              <button type="button" onClick={() => setMiniCartOpen(true)} aria-label={dict.nav.cart} className="relative flex size-10 items-center justify-center text-brown-900">
+                <ShoppingBag className="size-5" />
+                {cartCount > 0 && <CountBadge>{cartCount}</CountBadge>}
+              </button>
+            </div>
           </div>
         </div>
 
-      </div>
-
-      <nav aria-label={dict.nav.categories} className="relative hidden border-b border-brown-800 bg-brown-900 xl:block" onMouseLeave={() => setOpenMenuId(null)}>
-        <div className="container-lux overflow-x-auto">
-          <ul className="flex min-w-max items-center justify-center gap-1">
-            {CATEGORY_NAV.map((item) => (
-              <li key={item.id} onMouseEnter={() => setOpenMenuId(item.id)}>
-                <Link href={href(item.href)} aria-expanded={openMenuId === item.id} className={cn("flex items-center gap-1 whitespace-nowrap px-3 py-3 text-[13px] font-medium text-sand-50 hover:text-gold-500 2xl:px-4", openMenuId === item.id && "text-gold-500")}>
-                  {text(item.label)}<ChevronDown className={cn("size-3.5 transition-transform", openMenuId === item.id && "rotate-180")} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {menu && <MegaMenu data={menu} open onClose={() => setOpenMenuId(null)} />}
-      </nav>
+        <nav aria-label={dict.nav.categories} className="relative hidden border-b border-brown-800 bg-brown-900 xl:block" onMouseLeave={() => setOpenMenuId(null)}>
+          <div className="container-lux overflow-x-auto">
+            <ul className="flex min-w-max items-center justify-center gap-1">
+              {CATEGORY_NAV.map((item) => (
+                <li key={item.id} onMouseEnter={() => setOpenMenuId(item.id)}>
+                  <Link href={href(item.href)} aria-expanded={openMenuId === item.id} className={cn("flex items-center gap-1 whitespace-nowrap px-3 py-3 text-[13px] font-medium text-sand-50 hover:text-gold-500 2xl:px-4", openMenuId === item.id && "text-gold-500")}>
+                    {text(item.label)}
+                    <ChevronDown className={cn("size-3.5 transition-transform", openMenuId === item.id && "rotate-180")} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {menu && <MegaMenu data={menu} open onClose={() => setOpenMenuId(null)} />}
+        </nav>
+      </header>
 
       <MobileDrawer open={mobileOpen} onClose={() => setMobileOpen(false)} />
-    </header>
-    <MobileBottomNav onCategories={() => setMobileOpen(true)} />
+      <MobileBottomNav onCategories={() => setMobileOpen(true)} />
     </>
   );
 }
@@ -155,9 +239,9 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   const logout = useAuthStore((s) => s.logout);
 
   return (
-    <div className={cn("fixed inset-0 z-[60] xl:hidden", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
+    <div className={cn("fixed  inset-0 z-[60] xl:hidden", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
       <button type="button" tabIndex={open ? 0 : -1} aria-label={dict.common.close} onClick={onClose} className={cn("absolute inset-0 bg-brown-900/50 backdrop-blur-sm transition-opacity", open ? "opacity-100" : "opacity-0")} />
-      <aside role="dialog" aria-modal={open} aria-label={dict.nav.menu} className={cn("absolute start-0 top-0 flex h-full w-[min(20rem,85vw)] flex-col bg-sand-50 shadow-2xl transition-transform duration-300", open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full")}>
+      <aside role="dialog" aria-modal={open} aria-label={dict.nav.menu} className={cn("absolute inset-s-0 top-0 flex h-full w-[min(20rem,85vw)] flex-col bg-sand-50 shadow-2xl transition-transform duration-300", open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full")}>
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
           <BrandLogo />
           <button type="button" onClick={onClose} aria-label={dict.common.close} className="flex size-10 items-center justify-center"><X className="size-5" /></button>
@@ -181,4 +265,3 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     </div>
   );
 }
-

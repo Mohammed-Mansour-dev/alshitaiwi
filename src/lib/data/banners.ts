@@ -8,7 +8,7 @@ export const BANNERS: Banner[] = [
   {
     id: "b-editorial-1",
     placement: "editorial-row",
-    image: "/images/banners/b-editorial-1.jpg",
+    image: "/images/perfumes/perflection-compressed.webp",
     title: { ar: "فخامة الزجاجة", en: "The luxury of the bottle" },
     subtitle: { ar: "عطور مصممة لتُرى قبل أن تُشم", en: "Fragrances designed to be seen before they are smelled" },
     cta: { ar: "تسوّق الآن", en: "Shop now" },
@@ -18,7 +18,7 @@ export const BANNERS: Banner[] = [
   {
     id: "b-editorial-2",
     placement: "editorial-row",
-    image: "/images/banners/b-editorial-2.jpg",
+    image: "/images/perfumes/signature-compressed.webp",
     title: { ar: "دفء العود والبخور", en: "Warmth of oud & bakhoor" },
     subtitle: { ar: "تراث يُشعل المجالس بمكانه", en: "Heritage that lights up the majlis" },
     cta: { ar: "استكشف العود", en: "Explore oud" },
@@ -28,7 +28,7 @@ export const BANNERS: Banner[] = [
   {
     id: "b-editorial-3",
     placement: "editorial-row",
-    image: "/images/banners/b-editorial-3.jpg",
+    image: "/images/perfumes/vanillaWood-compressed.webp",
     title: { ar: "هدية تستحق المناسبة", en: "A gift worthy of the occasion" },
     subtitle: { ar: "تغليف فاخر وأطقم منتقاة", en: "Luxury packaging and curated sets" },
     cta: { ar: "تسوّق الهدايا", en: "Shop gifts" },
@@ -38,7 +38,7 @@ export const BANNERS: Banner[] = [
   {
     id: "b-editorial-4",
     placement: "editorial-row",
-    image: "/images/banners/b-editorial-4.jpg",
+    image: "/images/perfumes/zayed-compressed.webp",
     title: { ar: "حياة تعبق بالجمال", en: "A life scented with beauty" },
     subtitle: { ar: "أسلوب عطري يكمل يومك", en: "A fragrance lifestyle completing your day" },
     cta: { ar: "اكتشف المجموعات", en: "Discover collections" },
