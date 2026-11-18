@@ -8,7 +8,7 @@ import type { SiteSettings } from "@/types";
  */
 export const SITE_SETTINGS: SiteSettings = {
   brand: {
-    nameAr: "الشيتيوي للعطور",
+    nameAr: "الشتيوي للعطور",
     nameEn: "AL-SHITAIWI PERFUMES",
     tagline: { ar: "عطر يعبّر عنك", en: "A fragrance that speaks for you" },
     shortDescription: {

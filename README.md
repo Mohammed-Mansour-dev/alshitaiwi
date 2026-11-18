@@ -1,4 +1,4 @@
-# AL-SHITAIWI PERFUMES — الشيتيوي للعطور
+# AL-SHITAIWI PERFUMES — الشتيوي للعطور
 
 A bilingual (Arabic RTL / English) luxury perfume e-commerce storefront for
 AL-SHITAIWI PERFUMES (Yemen), built with **Next.js 16** and a

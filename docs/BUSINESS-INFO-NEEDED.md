@@ -9,7 +9,7 @@ file that needs updating.
 - [x] Official SVG logo supplied with the project and installed at
       `public/logos/logo.svg` (used by the shared header/footer logo component).
 - [ ] Official Arabic and English brand names to use everywhere
-      (currently «الشيتيوي للعطور» / AL-SHITAIWI PERFUMES).
+      (currently «الشتيوي للعطور» / AL-SHITAIWI PERFUMES).
 - [ ] Tagline / slogan in both languages (used in the hero and meta tags).
 - [ ] Brand colors confirmation (the current palette — sand, gold, deep
       brown — is an assumption, not an official brand guide).

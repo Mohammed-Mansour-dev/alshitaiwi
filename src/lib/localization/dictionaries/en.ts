@@ -6,7 +6,7 @@ import type { Dictionary } from "./ar";
  */
 const en: Dictionary = {
   brand: {
-    name: "الشيتيوي للعطور",
+    name: "الشتيوي للعطور",
     nameEn: "AL-SHITAIWI PERFUMES",
     tagline: "A fragrance that speaks for you",
   },

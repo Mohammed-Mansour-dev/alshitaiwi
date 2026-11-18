@@ -63,7 +63,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: { ar: "عدن", en: "Aden" },
     rating: 5,
     comment: {
-      ar: "أفضل ما في الشيتيوي أنك تحس أن كل عطر مختار بعناية وليس مكدساً.",
+      ar: "أفضل ما في الشتيوي أنك تحس أن كل عطر مختار بعناية وليس مكدساً.",
       en: "The best thing about Al-Shitaiwi is that every fragrance feels carefully chosen, not just stacked.",
     },
     isDemo: true,

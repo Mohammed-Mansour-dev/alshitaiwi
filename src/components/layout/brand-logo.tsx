@@ -15,7 +15,7 @@ export function BrandLogo({ variant = "dark", className }: { variant?: "dark" | 
   return (
     <Image
       src="/logos/logo.svg"
-      alt={locale === "ar" ? "الشيتيوي للعطور" : "Al-Shitaiwi Perfumes"}
+      alt={locale === "ar" ? "الشتيوي للعطور" : "Al-Shitaiwi Perfumes"}
       width={180}
       height={68}
       priority

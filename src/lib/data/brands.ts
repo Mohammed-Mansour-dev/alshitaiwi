@@ -14,7 +14,7 @@ export interface Brand {
 export const BRANDS: Brand[] = [
   {
     id: "alshitaiwi",
-    name: { ar: "الشيتيوي", en: "Al-Shitaiwi" },
+    name: { ar: "الشتيوي", en: "Al-Shitaiwi" },
     origin: { ar: "اليمن", en: "Yemen" },
   },
   {

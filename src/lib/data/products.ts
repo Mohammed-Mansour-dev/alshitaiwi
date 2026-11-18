@@ -23,7 +23,7 @@ export const PRODUCTS: Product[] = [
     id: "p01",
     slug: "alshitaiwi-royal-oud",
     sku: "SP-P01",
-    name: { ar: "عود الشيتيوي الملكي", en: "Al-Shitaiwi Royal Oud" },
+    name: { ar: "عود الشتيوي الملكي", en: "Al-Shitaiwi Royal Oud" },
     brandId: "alshitaiwi",
     categoryId: "oud",
     extraCategoryIds: ["unisex", "oriental"],
