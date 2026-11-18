@@ -25,8 +25,8 @@ type StorefrontHomeProps = {
 };
 
 /** Project authored home experience: editorial storytelling first, shopping close at hand. */
-export function StorefrontHome({ products, categories, banners, branches, brands }: StorefrontHomeProps) {
-  const { dict, href, text, locale } = useI18n();
+export function StorefrontHome({ products, categories, banners, branches }: StorefrontHomeProps) {
+  const { dict, href, locale } = useI18n();
 
   const offers = useMemo(() => products.filter((product) => product.salePrice).slice(0, 8), [products]);
   const selectedBanners = banners.slice(0, 4);
@@ -38,12 +38,23 @@ export function StorefrontHome({ products, categories, banners, branches, brands
   return (
     <>
     <HeroSection />
-   
+    <section className="overflow-hidden border-y border-[#27221f]/10 bg-[#f8f5f0] py-12" aria-label={locale === "ar" ? "علامات عطرية" : "Fragrance houses"}>
+        <div className="container-lux mb-7 text-center text-lg uppercase tracking-[.28em] text-[#81766c]">{locale === "ar" ? "بيوت عطرية مختارة" : "Selected fragrance houses"}</div>
+        <div className="brand-marquee" dir="ltr">
+          <div className="brand-marquee__track">
+            {[0, 1].map((copy) => <div className="brand-marquee__group" key={copy} aria-hidden={copy === 1}>
+              {BRAND_LOGOS.map((brand) => <div className="brand-marquee__item" key={brand.file}>
+                <Image className="w-80" src={`/logos/brands/${brand.file}.svg`} alt={copy === 0 ? brand.name : ""} width={90} height={72} />
+              </div>)}
+            </div>)}
+          </div>
+        </div>
+      </section>
 <ShopByCategory categories={categories} />
     
 
       <section className="relative isolate flex min-h-screen!   items-end overflow-hidden bg-[#27221f] text-white sm:min-h-[500px]" aria-labelledby="arrivals-title">
-        <Image src="/images/newArrived-compressed.webp" alt="" fill sizes="100vw" className="-z-20 object-cover" />
+        <Image src="/images/newArrived.webp" alt="" fill sizes="100vw" className="-z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-linear-300 from-brown-500 via-transparent to-transparent" />
         <div className="container-lux py-20 ">
           <p className="eyebrow !text-[#d7bd8c]">{dict.home.recentArrivals.eyebrow}</p>
@@ -67,18 +78,25 @@ export function StorefrontHome({ products, categories, banners, branches, brands
 
   <SelectedProducts banners={selectedBanners}  />
 
-      <section className="border-y border-[#27221f]/10 py-14" aria-label={locale === "ar" ? "علامات عطرية" : "Fragrance houses"}>
-        <div className="container-lux flex flex-wrap items-center justify-center gap-x-12 gap-y-6 sm:justify-between">
-          <p className="w-full text-center text-[10px] uppercase tracking-[.28em] text-[#81766c] sm:w-auto">{locale === "ar" ? "بيوت عطرية مختارة" : "Selected fragrance houses"}</p>
-          {brands.map((brand) => <span key={brand.id} className="font-display text-xl text-[#27221f]/65 sm:text-2xl">{text(brand.name)}</span>)}
-        </div>
-      </section>
+     
 
 <BranchesAndLocations Branches={branches} />
     
     </>
   );
 }
+
+const BRAND_LOGOS = [
+  { file: "lattafa", name: "Lattafa — لطافة" },
+  { file: "niche-emarati", name: "Lattafa Pride / Niche Emarati — نيش إماراتي" },
+  { file: "almas", name: "ALMAS PERFUMES — ألماس للعطور" },
+  { file: "emporio-armani", name: "Emporio Armani — امبوريو أرماني" },
+  { file: "jean-antoine", name: "Jean Antoine — جان أنطوان" },
+  { file: "le-bonheur", name: "Le Bonheur Perfumes — لوبونور للعطور" },
+  { file: "asdaaf", name: "Asdaaf — أصداف" },
+  { file: "dkhoon-al-emarati", name: "Dkhoon Al Emarati — دخون الإماراتية" },
+  { file: "fragrance-world", name: "Fragrance World — فراغرانس وورلد" },
+];
 
 function HomeProduct({ product }: { product: Product }) {
   const { dict, href, text } = useI18n();

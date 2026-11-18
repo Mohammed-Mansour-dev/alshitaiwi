@@ -13,5 +13,5 @@ export interface Branch {
   image?: string;
   accent?: string;
   /** All branch details are placeholders until the business confirms them. */
-  isPlaceholder: true;
+  isPlaceholder: true | false;
 }

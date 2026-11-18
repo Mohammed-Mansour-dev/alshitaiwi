@@ -153,6 +153,44 @@ body {
 .animate-marquee {
   animation: marquee-scroll 30s linear infinite;
 }
+
+/* Seamless fragrance-house logo loop: two identical groups form one track. */
+.brand-marquee {
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.brand-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: brand-marquee-scroll 36s linear infinite;
+}
+.brand-marquee:hover .brand-marquee__track,
+.brand-marquee:focus-within .brand-marquee__track {
+  animation-play-state: paused;
+}
+.brand-marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2rem;
+  padding-inline: 1rem;
+}
+.brand-marquee__item {
+  display: grid;
+  width: 10rem;
+  height: 4.5rem;
+  flex: none;
+  place-items: center;
+}
+.brand-marquee__item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+@keyframes brand-marquee-scroll {
+  to { transform: translateX(-50%); }
+}
 [dir="rtl"] .animate-marquee {
   animation-name: marquee-scroll-rtl;
 }
@@ -172,6 +210,15 @@ body {
   }
   .animate-marquee {
     animation: none;
+  }
+  .brand-marquee__track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+  .brand-marquee__group[aria-hidden="true"] {
+    display: none;
   }
   *,
   *::before,
