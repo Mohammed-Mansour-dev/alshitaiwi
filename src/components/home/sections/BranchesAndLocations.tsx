@@ -34,16 +34,16 @@ const BranchesAndLocations = ({ Branches }: { Branches: Branch[] }) => {
   const currentBranch = branches[activeStep];
   const rtl = locale === "ar";
 
-  useGSAP(
+ useGSAP(
     () => {
       const section = sectionRef.current;
       if (!section || branches.length === 0) return;
 
-      // Set initial pin position once so React re-renders don't override GSAP
-      const initialCoords = PIN_COORDS[branches[0].id] ?? {
-        top: "50%",
-        left: "50%",
+      // Clone the object so GSAP never mutates PIN_COORDS
+      const initialCoords = {
+        ...(PIN_COORDS[branches[0].id] ?? { top: "50%", left: "50%" }),
       };
+
       if (pinRef.current) {
         gsap.set(pinRef.current, initialCoords);
       }
@@ -83,10 +83,11 @@ const BranchesAndLocations = ({ Branches }: { Branches: Branch[] }) => {
             activeStepRef.current = step;
             setActiveStep(step);
 
-            const coords = PIN_COORDS[branches[step].id] ?? {
-              top: "50%",
-              left: "50%",
+            // Clone coords here as well before passing to gsap.to
+            const coords = {
+              ...(PIN_COORDS[branches[step].id] ?? { top: "50%", left: "50%" }),
             };
+
             gsap.to(pinRef.current, {
               ...coords,
               duration: prefersReducedMotion ? 0 : 0.65,
