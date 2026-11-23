@@ -15,6 +15,8 @@ import HeroSection from "./sections/HeroSection";
 import ShopByCategory from "./sections/ShopByCategory";
 import SelectedProducts from "./sections/SelectedProducts";
 import BranchesAndLocations from "./sections/BranchesAndLocations";
+import { BrandStorySection } from "./brand-story";
+
 
 type StorefrontHomeProps = {
   products: Product[];
@@ -38,6 +40,8 @@ export function StorefrontHome({ products, categories, banners, branches }: Stor
   return (
     <>
     <HeroSection />
+
+    <BrandStorySection />
     <section className="overflow-hidden border-y border-[#27221f]/10 bg-[#f8f5f0] py-12" aria-label={locale === "ar" ? "علامات عطرية" : "Fragrance houses"}>
         <div className="container-lux mb-7 text-center text-lg uppercase tracking-[.28em] text-[#81766c]">{locale === "ar" ? "بيوت عطرية مختارة" : "Selected fragrance houses"}</div>
         <div className="brand-marquee" dir="ltr">
